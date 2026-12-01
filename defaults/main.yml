@@ -1,0 +1,44 @@
+---
+# OpenVox major version. OpenVox 9 is the default and CI-tested version.
+openvox_agent_version: "9"
+
+# OpenVox Agent package and service.
+openvox_agent_package_name: "openvox-agent"
+openvox_agent_service_name: "puppet"
+
+# OpenVox configuration paths.
+openvox_agent_conf_dir: "/etc/puppetlabs/puppet"
+openvox_agent_conf_file: "/etc/puppetlabs/puppet/puppet.conf"
+
+# Ubuntu releases supported by the OpenVox 9 package repository.
+openvox_agent_supported_ubuntu_releases:
+  - jammy
+  - noble
+  - resolute
+
+# OpenVox APT repository.
+openvox_agent_apt_repository_url: "https://apt.voxpupuli.org"
+openvox_agent_release_package_url: >-
+  {{ openvox_agent_apt_repository_url }}/openvox{{ openvox_agent_version }}-release-ubuntu{{
+  ansible_distribution_version }}.deb
+openvox_agent_release_package_path: >-
+  /tmp/openvox{{ openvox_agent_version }}-release-ubuntu{{ ansible_distribution_version }}.deb
+openvox_agent_manage_repository: true
+openvox_agent_apt_update: true
+
+# OpenVox Server connection. Set openvox_agent_server explicitly.
+openvox_agent_server: ""
+openvox_agent_server_port: 8140
+openvox_agent_certname: "{{ ansible_fqdn | default(inventory_hostname) }}"
+openvox_agent_environment: "production"
+openvox_agent_runinterval: "30m"
+
+# Agent service management.
+openvox_agent_manage_service: true
+openvox_agent_service_enabled: true
+openvox_agent_service_state: "started"
+
+# Optional convenience symlink for the OpenVox CLI.
+openvox_agent_manage_command_symlink: true
+openvox_agent_command_symlink: "/usr/local/bin/puppet"
+openvox_agent_command_path: "/opt/puppetlabs/bin/puppet"
