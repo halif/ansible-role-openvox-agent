@@ -1,0 +1,9 @@
+---
+- name: Restart OpenVox Agent
+  ansible.builtin.systemd:
+    name: "{{ openvox_agent_service_name }}"
+    state: restarted
+    daemon_reload: true
+  when:
+    - openvox_agent_manage_service | bool
+    - openvox_agent_service_state == "started"

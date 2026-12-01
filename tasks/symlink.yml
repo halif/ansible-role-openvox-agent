@@ -1,0 +1,7 @@
+---
+- name: Create OpenVox Agent command symlink
+  ansible.builtin.file:
+    src: "{{ openvox_agent_command_path }}"
+    dest: "{{ openvox_agent_command_symlink }}"
+    state: link
+  when: openvox_agent_manage_command_symlink | bool
