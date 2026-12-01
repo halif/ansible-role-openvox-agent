@@ -1,0 +1,8 @@
+---
+- name: Ensure OpenVox Agent service has the requested state
+  ansible.builtin.systemd:
+    name: "{{ openvox_agent_service_name }}"
+    enabled: "{{ openvox_agent_service_enabled }}"
+    state: "{{ openvox_agent_service_state }}"
+    daemon_reload: true
+  when: openvox_agent_manage_service | bool

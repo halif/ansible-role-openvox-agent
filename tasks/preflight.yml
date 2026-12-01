@@ -1,0 +1,16 @@
+---
+- name: Validate OpenVox Agent settings
+  ansible.builtin.assert:
+    that:
+      - ansible_distribution == "Ubuntu"
+      - ansible_distribution_release in openvox_agent_supported_ubuntu_releases
+      - openvox_agent_server | string | trim | length > 0
+      - openvox_agent_certname | string | trim | length > 0
+      - openvox_agent_server_port | int >= 1
+      - openvox_agent_server_port | int <= 65535
+      - openvox_agent_version | string | trim | length > 0
+    fail_msg: >-
+      This role currently supports Ubuntu releases
+      {{ openvox_agent_supported_ubuntu_releases | join(', ') }}.
+      Set openvox_agent_server to the DNS name or IP address of the OpenVox
+      Server. The certificate name and server port must also be valid.

@@ -1,0 +1,6 @@
+---
+- name: Check that the OpenVox CLI is executable
+  ansible.builtin.command:
+    cmd: "{{ openvox_agent_command_path }} --version"
+  register: openvox_agent_version_check
+  changed_when: false
