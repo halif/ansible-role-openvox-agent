@@ -1,258 +1,178 @@
-# Ansible Role: Apache Traffic Server
+# Ansible Role: OpenVox Agent
 
-[![CI](https://github.com/halif/ansible-role-traffic-server/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/halif/ansible-role-traffic-server/actions/workflows/ci.yml)
-[![Ansible](https://img.shields.io/badge/Ansible-Ready-EE0000?logo=ansible&logoColor=white)](https://www.ansible.com/)
-[![Ubuntu](https://img.shields.io/badge/Ubuntu-22.04%20%7C%2024.04-E95420?logo=ubuntu&logoColor=white)](https://ubuntu.com/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![CI](https://github.com/halif/ansible-role-openvox-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/halif/ansible-role-openvox-agent/actions/workflows/ci.yml)
+[![License](https://img.shields.io/github/license/halif/ansible-role-openvox-agent)](LICENSE)
+![Ansible](https://img.shields.io/badge/Ansible-%E2%89%A5%202.14-EE0000?logo=ansible&logoColor=white)
+![OpenVox](https://img.shields.io/badge/OpenVox-9.x-6A4C93)
+![Platforms](https://img.shields.io/badge/platforms-Ubuntu%20%7C%20Debian-E95420)
 
-An Ansible role for installing, configuring, and managing **Apache Traffic Server** on supported Ubuntu systems.
+An Ansible role for installing and configuring OpenVox Agent on Ubuntu and Debian.
+The role follows the structure and conventions of
+[`halif/ansible-role-openvox`](https://github.com/halif/ansible-role-openvox).
 
-The role provides a repeatable way to deploy Traffic Server, manage its configuration, and control the systemd service using Ansible.
+## Requirements and supported platforms
 
-## Features
-
-- Installs Apache Traffic Server from the configured APT repositories.
-- Validates the target operating system.
-- Manages the `records.config` configuration file.
-- Configures the HTTP proxy listening port.
-- Enables and starts the Traffic Server service.
-- Supports configurable defaults and Ansible handlers.
-- Includes automated linting and Molecule tests in GitHub Actions.
-
-## Requirements
-
-- Ansible Core
-- A supported Ubuntu host
-- APT package repositories providing the `trafficserver` package
-- Privilege escalation for package installation and system configuration
+- Ansible Core >= 2.14.
+- Root privileges on the managed host (`become: true`).
+- Internet access to the official Vox Pupuli APT repository, unless repository
+  management is disabled and the repository is configured separately.
+- The OpenVox Server must already be installed and reachable by managed agents.
 
 ### Supported platforms
 
-| Operating system | Release | Codename |
+| Distribution | Version | Codename | Agent package available |
+|---|---:|---|---|
+| Ubuntu | 22.04 | Jammy | Yes |
+| Ubuntu | 24.04 | Noble | Yes |
+| Ubuntu | 26.04 | Resolute | Yes |
+| Debian | 12 | Bookworm | Yes |
+| Debian | 13 | Trixie | Yes |
+
+Debian 12 is supported for `openvox-agent`. OpenVox Server 9 packages are not
+published for Debian 12, but this role installs the agent only.
+
+### Molecule and CI coverage
+
+| Operating system | Molecule scenario | CI |
 |---|---|---|
-| Ubuntu | 22.04 LTS | Jammy |
-| Ubuntu | 24.04 LTS | Noble |
+| Ubuntu 24.04 | `default` | Existing successful pipeline |
+| Debian 12 | `debian12` | Added; pending first run |
+| Debian 13 | `debian13` | Added; pending first run |
 
-> Support depends on the availability of the Traffic Server package and its compatibility with the target system.
-
-## Installation
-
-Install the role from Ansible Galaxy, if it has been published there:
-
-```bash
-ansible-galaxy role install halif.traffic_server
-```
-
-Alternatively, clone the repository:
-
-```bash
-git clone https://github.com/halif/ansible-role-traffic-server.git
-cd ansible-role-traffic-server
-```
+Ubuntu 22.04/26.04 are included in the supported package matrix but do not yet
+have dedicated Molecule scenarios. Red Hat-family and other distributions will
+be added in subsequent iterations.
 
 ## Role variables
 
-The following variables are defined in `defaults/main.yml`.
+All defaults are defined in `defaults/main.yml`.
 
-| Variable | Default | Description |
-|---|---|---|
-| `traffic_server_package_name` | `trafficserver` | APT package name |
-| `traffic_server_service_name` | `trafficserver` | Systemd service name |
-| `traffic_server_apt_update_cache` | `true` | Whether to refresh the APT cache |
-| `traffic_server_supported_ubuntu_releases` | `jammy`, `noble` | Supported Ubuntu codenames |
-| `traffic_server_manage_config` | `true` | Whether to manage the configuration |
-| `traffic_server_config_file` | `/etc/trafficserver/records.config` | Configuration file path |
-| `traffic_server_port` | `8080` | HTTP proxy listening port |
-| `traffic_server_service_enabled` | `true` | Enable the service at boot |
-| `traffic_server_service_state` | `started` | Desired service state |
+### OpenVox version and package
 
-Override defaults in your inventory or playbook as needed.
+```yaml
+openvox_agent_version: "9"
+openvox_agent_package_name: "openvox-agent"
+openvox_agent_service_name: "puppet"
+```
 
-## Usage
+### Server connection and agent identity
 
-### Basic example
+```yaml
+openvox_agent_server: "puppet.example.org"  # Required
+openvox_agent_server_port: 8140
+openvox_agent_certname: "{{ ansible_fqdn }}"
+openvox_agent_environment: "production"
+openvox_agent_runinterval: "30m"
+```
 
-Create a playbook named `site.yml`:
+`openvox_agent_server` must be set explicitly. OpenVox 9 agents should not rely
+on an implicit server hostname. The value should resolve from the agent and
+match a name covered by the OpenVox Server certificate.
+
+### Repository management
+
+```yaml
+openvox_agent_manage_repository: true
+openvox_agent_apt_update: true
+openvox_agent_apt_repository_url: "https://apt.voxpupuli.org"
+```
+
+The role installs the matching release package, for example
+`openvox9-release-ubuntu24.04.deb`, `openvox9-release-debian12.deb` or
+`openvox9-release-debian13.deb`. The release package configures the official
+APT source and signing key. Set `openvox_agent_manage_repository: false` when
+the repository is managed outside this role.
+
+### Service management
+
+```yaml
+openvox_agent_manage_service: true
+openvox_agent_service_enabled: true
+openvox_agent_service_state: "started"
+```
+
+The OpenVox Agent systemd unit is named `puppet`. This is intentional: OpenVox
+retains the Puppet-compatible service and executable names.
+
+### Optional command symlink
+
+```yaml
+openvox_agent_manage_command_symlink: true
+openvox_agent_command_symlink: "/usr/local/bin/puppet"
+openvox_agent_command_path: "/opt/puppetlabs/bin/puppet"
+```
+
+When enabled, the role creates `/usr/local/bin/puppet` as a symlink to the
+OpenVox command installed by the package.
+
+## Example playbook
 
 ```yaml
 ---
-- name: Configure Apache Traffic Server
-  hosts: traffic_servers
+- name: Install OpenVox Agent
+  hosts: openvox_agents
   become: true
 
   roles:
-    - role: halif.traffic_server
-```
-
-Run the playbook:
-
-```bash
-ansible-playbook -i inventory.ini site.yml
-```
-
-### Custom configuration
-
-Override the default listening port:
-
-```yaml
----
-- name: Configure Apache Traffic Server
-  hosts: traffic_servers
-  become: true
-
-  roles:
-    - role: halif.traffic_server
+    - role: halif.openvox_agent
       vars:
-        traffic_server_port: 8081
-        traffic_server_service_enabled: true
-        traffic_server_service_state: started
+        openvox_agent_server: "puppet.example.org"
+        openvox_agent_certname: "{{ inventory_hostname }}"
+        openvox_agent_environment: "production"
 ```
 
-Make sure your firewall and network configuration allow clients to reach the selected port.
+## What the role does
 
-## Inventory example
+1. Validates the target Ubuntu or Debian release and required connection settings.
+2. Installs APT repository prerequisites.
+3. Configures the official OpenVox APT repository using the matching release
+   package.
+4. Installs `openvox-agent`.
+5. Configures `/etc/puppetlabs/puppet/puppet.conf`.
+6. Optionally creates the `puppet` command symlink.
+7. Enables and starts the `puppet` systemd service.
+8. Checks that the OpenVox CLI is executable.
 
-Create an `inventory.ini` file:
+## Certificate enrollment
 
-```ini
-[traffic_servers]
-proxy01 ansible_host=192.0.2.10
-```
+The role installs and configures the agent, then starts its service. It does
+not automatically sign certificate requests on the OpenVox Server. With manual
+CA approval enabled, review and sign the agent's certificate request on the
+server using the CA tooling appropriate for your OpenVox Server deployment.
 
-Replace the example IP address with the address of your target host.
+A successful service start does not by itself prove that the agent has checked
+in or received a catalog. Network reachability, DNS, firewall rules, server
+configuration, and certificate approval must also be correct.
 
 ## Testing
 
-This repository uses **yamllint**, **ansible-lint**, and **Molecule** to validate the role.
-
-### Install development dependencies
+Molecule scenarios cover Ubuntu 24.04, Debian 12 and Debian 13. They test package
+installation, generated configuration, service state, command availability,
+and idempotence.
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
-
-python -m pip install --upgrade pip
-pip install ansible-core ansible-lint yamllint molecule
-pip install "molecule-plugins[docker]"
+ansible-galaxy collection install -r requirements.yml
+python -m pip install ansible-core molecule "molecule-plugins[docker]"
+molecule test -s default    # Ubuntu 24.04
+molecule test -s debian12   # Debian 12
+molecule test -s debian13   # Debian 13
 ```
 
-Docker must be installed and running for Molecule's Docker scenario.
+The GitHub Actions workflow runs Yamllint, Ansible Lint and the three Molecule
+scenarios. The Debian jobs are newly added and should be considered pending
+until they have completed successfully in GitHub Actions.
 
-### Run lint checks
+A `Makefile` is included for local development:
 
 ```bash
 make lint
+make syntax
+make test              # Ubuntu 24.04 + Debian 12 + Debian 13
+make test-debian12
+make test-debian13
+make clean
 ```
-
-Or run the tools individually:
-
-```bash
-yamllint -c .config/yamllint.yml .
-ansible-lint
-```
-
-### Run Molecule tests
-
-```bash
-make molecule
-```
-
-Or run Molecule directly:
-
-```bash
-molecule test
-```
-
-The default scenario creates a Docker-based Ubuntu environment, applies the role, and executes the configured verification steps.
-
-## Continuous integration
-
-GitHub Actions runs the project's quality checks and Molecule scenario.
-
-The workflow is located at:
-
-```text
-.github/workflows/ci.yml
-```
-
-The pipeline includes:
-
-1. **Lint** — YAML and Ansible lint checks.
-2. **Create** — provision the Docker test container.
-3. **Converge** — apply the role to the test host.
-4. **Idempotence** — check whether a second application introduces unexpected changes.
-5. **Verify** — run the scenario's configured assertions.
-6. **Cleanup** — remove test resources.
-
-The workflow can be triggered by a push to `master`, a pull request, or a manual dispatch, according to its configuration.
-
-## Project structure
-
-```text
-ansible-role-traffic-server/
-├── .github/
-│   └── workflows/
-│       └── ci.yml
-├── defaults/
-│   └── main.yml
-├── handlers/
-│   └── main.yml
-├── meta/
-│   └── main.yml
-├── tasks/
-│   ├── main.yml
-│   ├── install.yml
-│   ├── configure.yml
-│   └── service.yml
-├── templates/
-│   └── records.config.j2
-├── molecule/
-│   └── default/
-│       ├── molecule.yml
-│       ├── converge.yml
-│       └── verify.yml
-├── .ansible-lint
-├── .gitignore
-├── Makefile
-├── README.md
-└── requirements.yml
-```
-
-## Troubleshooting
-
-### The package cannot be found
-
-Verify that the target Ubuntu release is supported and that its APT repositories are configured correctly.
-
-### The service fails to start
-
-Check the service status and logs:
-
-```bash
-sudo systemctl status trafficserver
-sudo journalctl -u trafficserver -n 100 --no-pager
-```
-
-### The proxy is not listening on the expected port
-
-Inspect the configured listening port and the effective Traffic Server configuration. Also check firewall rules and whether another process is using the port.
-
-### Molecule fails in Docker
-
-Verify that Docker is running and that the test container supports the systemd configuration required by the scenario. Review the output of `molecule test` to identify the failing stage.
-
-## Contributing
-
-Contributions, bug reports, and improvements are welcome.
-
-1. Fork the repository.
-2. Create a feature branch.
-3. Make your changes.
-4. Run lint checks and Molecule tests.
-5. Submit a pull request.
-
-Please keep changes consistent with Ansible best practices and ensure the CI pipeline passes.
 
 ## License
 
-This project is licensed under the MIT License. See [LICENSE](LICENSE) for details.
+MIT
