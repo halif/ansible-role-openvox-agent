@@ -1,0 +1,22 @@
+---
+- name: Install DNF repository prerequisites
+  ansible.builtin.dnf:
+    name:
+      - ca-certificates
+    state: present
+
+- name: Download OpenVox RPM release package
+  ansible.builtin.get_url:
+    url: "{{ openvox_agent_effective_release_package_url }}"
+    dest: "{{ openvox_agent_effective_release_package_path }}"
+    mode: "0644"
+
+- name: Install OpenVox RPM release package
+  ansible.builtin.dnf:
+    name: "{{ openvox_agent_effective_release_package_path }}"
+    state: present
+
+- name: Refresh DNF cache after configuring OpenVox repository
+  ansible.builtin.dnf:
+    update_cache: true
+  when: openvox_agent_dnf_update | bool
