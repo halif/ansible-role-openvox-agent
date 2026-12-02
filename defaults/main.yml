@@ -1,5 +1,5 @@
 ---
-# OpenVox major version. OpenVox 9 is the default and CI-tested version.
+# OpenVox major version. This role currently targets OpenVox 9.x packages.
 openvox_agent_version: "9"
 
 # OpenVox Agent package and service.
@@ -10,19 +10,23 @@ openvox_agent_service_name: "puppet"
 openvox_agent_conf_dir: "/etc/puppetlabs/puppet"
 openvox_agent_conf_file: "/etc/puppetlabs/puppet/puppet.conf"
 
-# Ubuntu releases supported by the OpenVox 9 package repository.
-openvox_agent_supported_ubuntu_releases:
-  - jammy
-  - noble
-  - resolute
+# OpenVox 9 agent packages published by Vox Pupuli for Debian-family systems.
+# Debian 12 is supported for the agent (OpenVox Server 9 is not built for Debian 12).
+openvox_agent_supported_ubuntu_versions:
+  - "22.04"
+  - "24.04"
+  - "26.04"
+openvox_agent_supported_debian_versions:
+  - "12"
+  - "13"
 
-# OpenVox APT repository.
+# Official OpenVox APT repository.
 openvox_agent_apt_repository_url: "https://apt.voxpupuli.org"
-openvox_agent_release_package_url: >-
-  {{ openvox_agent_apt_repository_url }}/openvox{{ openvox_agent_version }}-release-ubuntu{{
-  ansible_distribution_version }}.deb
-openvox_agent_release_package_path: >-
-  /tmp/openvox{{ openvox_agent_version }}-release-ubuntu{{ ansible_distribution_version }}.deb
+
+# Optional URL/path overrides for the release package that configures the APT repository.
+# When empty, the role derives the correct package name from the target platform.
+openvox_agent_release_package_url: ""
+openvox_agent_release_package_path: ""
 openvox_agent_manage_repository: true
 openvox_agent_apt_update: true
 

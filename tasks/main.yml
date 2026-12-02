@@ -2,6 +2,10 @@
 - name: Validate OpenVox Agent configuration and target platform
   ansible.builtin.import_tasks: preflight.yml
 
+- name: Determine OpenVox repository package details
+  ansible.builtin.import_tasks: prepare_vars.yml
+  when: openvox_agent_manage_repository | bool
+
 - name: Configure OpenVox repository
   ansible.builtin.import_tasks: repository.yml
   when: openvox_agent_manage_repository | bool
