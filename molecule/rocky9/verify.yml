@@ -1,0 +1,75 @@
+---
+- name: Verify
+  hosts: all
+  become: true
+
+  tasks:
+    - name: Gather package facts
+      ansible.builtin.package_facts:
+        manager: auto
+
+    - name: Verify OpenVox Agent package
+      ansible.builtin.assert:
+        that:
+          - "'openvox-agent' in ansible_facts.packages"
+        fail_msg: "OpenVox Agent package is not installed"
+
+    - name: Verify OpenVox CLI
+      ansible.builtin.command:
+        cmd: /opt/puppetlabs/bin/puppet --version
+      register: openvox_cli_version
+      changed_when: false
+
+    - name: Read generated OpenVox configuration
+      ansible.builtin.slurp:
+        src: /etc/puppetlabs/puppet/puppet.conf
+      register: openvox_agent_conf
+
+    - name: Verify OpenVox Agent configuration
+      ansible.builtin.assert:
+        that:
+          - "'certname = openvox-agent-rocky9.example.test' in (openvox_agent_conf.content | b64decode)"
+          - "'server = openvox.example.test' in (openvox_agent_conf.content | b64decode)"
+          - "'environment = production' in (openvox_agent_conf.content | b64decode)"
+          - "'runinterval = 30m' in (openvox_agent_conf.content | b64decode)"
+          - "'serverport = 8140' in (openvox_agent_conf.content | b64decode)"
+        fail_msg: "OpenVox Agent configuration is incorrect"
+
+    - name: Check OpenVox Agent service is enabled
+      ansible.builtin.command:
+        cmd: systemctl is-enabled puppet
+      register: openvox_agent_enabled
+      changed_when: false
+      failed_when: false
+
+    - name: Check OpenVox Agent service is active
+      ansible.builtin.command:
+        cmd: systemctl is-active puppet
+      register: openvox_agent_active
+      changed_when: false
+      failed_when: false
+
+    - name: Verify OpenVox Agent service state
+      ansible.builtin.assert:
+        that:
+          - openvox_agent_enabled.stdout | trim == "enabled"
+          - openvox_agent_active.stdout | trim == "active"
+        fail_msg: >-
+          OpenVox Agent service is not enabled and active.
+          enabled={{ openvox_agent_enabled.stdout | trim }},
+          active={{ openvox_agent_active.stdout | trim }}
+
+    - name: Check OpenVox command symlink
+      ansible.builtin.stat:
+        path: /usr/local/bin/puppet
+        follow: false
+      register: openvox_agent_symlink
+
+    - name: Verify OpenVox command symlink target
+      ansible.builtin.assert:
+        that:
+          - openvox_agent_symlink.stat.islnk
+          - openvox_agent_symlink.stat.lnk_target == "/opt/puppetlabs/bin/puppet"
+        fail_msg: >-
+          OpenVox command symlink is not configured correctly.
+          Expected /usr/local/bin/puppet -> /opt/puppetlabs/bin/puppet.
