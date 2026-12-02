@@ -1,3 +1,8 @@
 ---
 - name: Configure OpenVox APT repository
   ansible.builtin.import_tasks: repository_apt.yml
+  when: ansible_os_family == "Debian"
+
+- name: Configure OpenVox DNF repository
+  ansible.builtin.import_tasks: repository_dnf.yml
+  when: ansible_os_family == "RedHat"
