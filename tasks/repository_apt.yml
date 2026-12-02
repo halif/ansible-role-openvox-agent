@@ -10,14 +10,13 @@
 
 - name: Download OpenVox APT release package
   ansible.builtin.get_url:
-    url: "{{ openvox_agent_release_package_url }}"
-    dest: "{{ openvox_agent_release_package_path }}"
+    url: "{{ openvox_agent_effective_release_package_url }}"
+    dest: "{{ openvox_agent_effective_release_package_path }}"
     mode: "0644"
-    force: false
 
 - name: Install OpenVox APT release package
   ansible.builtin.apt:
-    deb: "{{ openvox_agent_release_package_path }}"
+    deb: "{{ openvox_agent_effective_release_package_path }}"
     state: present
 
 - name: Update APT cache after configuring OpenVox repository
