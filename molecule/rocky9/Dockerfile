@@ -1,9 +1,8 @@
-FROM rockylinux:9
+FROM rockylinux/rockylinux:9
 
 ENV container=docker
 
 RUN dnf -y install \
-        systemd \
         python3 \
         python3-dnf \
         sudo \
