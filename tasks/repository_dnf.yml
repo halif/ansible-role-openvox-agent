@@ -1,9 +1,16 @@
+
 ---
 - name: Install DNF repository prerequisites
   ansible.builtin.dnf:
     name:
       - ca-certificates
     state: present
+
+- name: Import OpenVox RPM signing key
+  ansible.builtin.rpm_key:
+    key: "{{ openvox_agent_yum_repository_url }}/GPG-KEY-openvox.pub"
+    state: present
+    validate_certs: true
 
 - name: Download OpenVox RPM release package
   ansible.builtin.get_url:
