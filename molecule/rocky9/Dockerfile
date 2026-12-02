@@ -2,14 +2,15 @@ FROM rockylinux/rockylinux:9
 
 ENV container=docker
 
-RUN dnf -y install \
-        python3 \
-        python3-dnf \
-        sudo \
-        ca-certificates \
-        curl \
-    && dnf clean all \
-    && rm -rf /var/cache/dnf
+RUN set -eux; \
+    command -v python3; \
+    python3 --version; \
+    python3 -c 'import dnf'; \
+    dnf -q -y install sudo ca-certificates; \
+    dnf clean all; \
+    rm -rf /var/cache/dnf
+
+VOLUME ["/sys/fs/cgroup"]
 
 STOPSIGNAL SIGRTMIN+3
 
