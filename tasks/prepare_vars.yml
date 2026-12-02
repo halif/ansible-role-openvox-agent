@@ -1,0 +1,36 @@
+---
+- name: Determine OpenVox repository package platform
+  ansible.builtin.set_fact:
+    openvox_agent_repository_package_platform: >-
+      {{ 'ubuntu' if ansible_distribution == 'Ubuntu' else 'debian' }}
+    openvox_agent_repository_package_version: >-
+      {{
+        ansible_distribution_version
+        if ansible_distribution == 'Ubuntu'
+        else ansible_distribution_major_version
+      }}
+
+- name: Determine OpenVox repository release package filename
+  ansible.builtin.set_fact:
+    openvox_agent_repository_release_filename: >-
+      {{
+        'openvox' ~ openvox_agent_version ~ '-release-'
+        ~ openvox_agent_repository_package_platform
+        ~ openvox_agent_repository_package_version ~ '.deb'
+      }}
+
+- name: Determine OpenVox repository release package URL and path
+  ansible.builtin.set_fact:
+    openvox_agent_effective_release_package_url: >-
+      {{
+        openvox_agent_release_package_url
+        if openvox_agent_release_package_url | length > 0
+        else openvox_agent_apt_repository_url ~ '/'
+        ~ openvox_agent_repository_release_filename
+      }}
+    openvox_agent_effective_release_package_path: >-
+      {{
+        openvox_agent_release_package_path
+        if openvox_agent_release_package_path | length > 0
+        else '/tmp/' ~ openvox_agent_repository_release_filename
+      }}

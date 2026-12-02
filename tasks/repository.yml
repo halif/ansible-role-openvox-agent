@@ -1,12 +1,3 @@
 ---
-- name: Validate Ubuntu repository target
-  ansible.builtin.assert:
-    that:
-      - ansible_distribution == "Ubuntu"
-      - ansible_distribution_release in openvox_agent_supported_ubuntu_releases
-    fail_msg: >-
-      The OpenVox Agent APT repository tasks support Ubuntu releases
-      {{ openvox_agent_supported_ubuntu_releases | join(', ') }} only.
-
 - name: Configure OpenVox APT repository
   ansible.builtin.import_tasks: repository_apt.yml
