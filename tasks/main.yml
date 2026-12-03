@@ -6,9 +6,17 @@
   ansible.builtin.import_tasks: prepare_vars.yml
   when: openvox_agent_manage_repository | bool
 
-- name: Configure OpenVox repository
-  ansible.builtin.import_tasks: repository.yml
-  when: openvox_agent_manage_repository | bool
+- name: Configure OpenVox APT repository
+  ansible.builtin.import_tasks: repository_apt.yml
+  when:
+    - openvox_agent_manage_repository | bool
+    - ansible_os_family == "Debian"
+
+- name: Configure OpenVox DNF repository
+  ansible.builtin.import_tasks: repository_dnf.yml
+  when:
+    - openvox_agent_manage_repository | bool
+    - ansible_os_family == "RedHat"
 
 - name: Install OpenVox Agent
   ansible.builtin.import_tasks: install.yml

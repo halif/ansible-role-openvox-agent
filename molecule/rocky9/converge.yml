@@ -1,0 +1,13 @@
+---
+- name: Converge
+  hosts: all
+  become: true
+
+  roles:
+    - role: openvox_agent
+      vars:
+        openvox_agent_server: "openvox.example.test"
+        openvox_agent_certname: "openvox-agent-rocky9.example.test"
+        openvox_agent_environment: "production"
+        openvox_agent_runinterval: "30m"
+        openvox_agent_manage_command_symlink: true

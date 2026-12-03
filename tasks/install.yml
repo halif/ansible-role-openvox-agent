@@ -1,5 +1,5 @@
 ---
 - name: Install OpenVox Agent package
-  ansible.builtin.apt:
+  ansible.builtin.package:
     name: "{{ openvox_agent_package_name }}"
     state: present

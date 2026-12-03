@@ -1,3 +1,0 @@
----
-- name: Configure OpenVox APT repository
-  ansible.builtin.import_tasks: repository_apt.yml
