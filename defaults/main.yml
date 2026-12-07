@@ -10,8 +10,8 @@ openvox_agent_service_name: "puppet"
 openvox_agent_conf_dir: "/etc/puppetlabs/puppet"
 openvox_agent_conf_file: "/etc/puppetlabs/puppet/puppet.conf"
 
-# OpenVox 9 agent packages published by Vox Pupuli for supported distributions.
-# Debian 12 is supported for the agent (OpenVox Server 9 is not built for Debian 12).
+# Package availability by platform. These are package targets, not a claim
+# that every listed release has an individual Molecule integration test.
 openvox_agent_supported_ubuntu_versions:
   - "22.04"
   - "24.04"
@@ -21,18 +21,29 @@ openvox_agent_supported_debian_versions:
   - "13"
 openvox_agent_supported_rocky_versions:
   - "9"
+openvox_agent_supported_alma_versions:
+  - "9"
+openvox_agent_supported_rhel_versions:
+  - "9"
+
+# Experimental: openSUSE Leap is not listed as an officially built/tested
+# OpenVox 9 platform. Leap 16.1 is tested against the SLES 16 repository RPM.
+openvox_agent_supported_opensuse_versions:
+  - "16.1"
+openvox_agent_suse_repository_package_platform: "sles-16"
 
 # Official OpenVox repositories.
 openvox_agent_apt_repository_url: "https://apt.voxpupuli.org"
 openvox_agent_yum_repository_url: "https://yum.voxpupuli.org"
 
-# Optional URL/path overrides for the release package that configures the package repository.
-# When empty, the role derives the correct package name from the target platform.
+# Optional URL/path overrides for the release package that configures the repository.
 openvox_agent_release_package_url: ""
 openvox_agent_release_package_path: ""
 openvox_agent_manage_repository: true
 openvox_agent_apt_update: true
 openvox_agent_dnf_update: true
+openvox_agent_zypper_update: true
+openvox_agent_rpm_key_path: "/tmp/GPG-KEY-openvox.pub"
 
 # OpenVox Server connection. Set openvox_agent_server explicitly.
 openvox_agent_server: ""

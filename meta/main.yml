@@ -4,7 +4,8 @@ galaxy_info:
   namespace: halif
   author: halif
   description: >-
-    Install and configure OpenVox Agent 9 on Ubuntu, Debian and Rocky Linux.
+    Install and configure OpenVox Agent 9 on Ubuntu, Debian and Enterprise Linux,
+    with experimental openSUSE Leap 16.1 support.
   company: ""
   license: MIT
   min_ansible_version: "2.14"
@@ -30,6 +31,8 @@ galaxy_info:
     - ubuntu
     - debian
     - rocky
+    - almalinux
     - rhel
+    - opensuse
 
 dependencies: []

@@ -20,10 +20,19 @@
           ansible_distribution == "Rocky"
           and ansible_distribution_major_version in openvox_agent_supported_rocky_versions
         )
+        or (
+          ansible_distribution == "AlmaLinux"
+          and ansible_distribution_major_version in openvox_agent_supported_alma_versions
+        )
+        or (
+          ansible_distribution == "RedHat"
+          and ansible_distribution_major_version in openvox_agent_supported_rhel_versions
+        )
+        or (
+          ansible_distribution == "openSUSE Leap"
+          and ansible_distribution_version in openvox_agent_supported_opensuse_versions
+        )
     fail_msg: >-
-      This role currently targets OpenVox 9 Agent on Ubuntu
-      {{ openvox_agent_supported_ubuntu_versions | join(', ') }}, Debian
-      {{ openvox_agent_supported_debian_versions | join(', ') }}, and Rocky Linux
-      {{ openvox_agent_supported_rocky_versions | join(', ') }}.
+      This role currently targets OpenVox 9 Agent on supported Ubuntu, Debian,
+      Enterprise Linux 9 distributions and experimental openSUSE Leap 16.1.
       Set openvox_agent_server to the DNS name or IP address of the OpenVox Server.
-      Other Red Hat-family distributions will be added after the Rocky Linux 9 CI run.

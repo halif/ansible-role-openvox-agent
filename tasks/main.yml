@@ -18,6 +18,12 @@
     - openvox_agent_manage_repository | bool
     - ansible_os_family == "RedHat"
 
+- name: Configure OpenVox Zypper repository
+  ansible.builtin.include_tasks: "{{ role_path }}/tasks/repository_zypper.yml"
+  when:
+    - openvox_agent_manage_repository | bool
+    - ansible_os_family == "Suse"
+
 - name: Install OpenVox Agent
   ansible.builtin.import_tasks: install.yml
 
