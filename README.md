@@ -4,11 +4,9 @@
 [![License](https://img.shields.io/github/license/halif/ansible-role-openvox-agent)](LICENSE)
 ![Ansible](https://img.shields.io/badge/Ansible-%E2%89%A5%202.14-EE0000?logo=ansible&logoColor=white)
 ![OpenVox](https://img.shields.io/badge/OpenVox-9.x-6A4C93)
-![Platforms](https://img.shields.io/badge/platforms-Ubuntu%20%7C%20Debian%20%7C%20Rocky-E95420)
 
-An Ansible role for installing and configuring OpenVox Agent on Ubuntu, Debian and Rocky Linux 9.
-The role follows the structure and conventions of
-[`halif/ansible-role-openvox`](https://github.com/halif/ansible-role-openvox).
+An Ansible role for installing and configuring OpenVox Agent 9. The role follows
+many of the conventions used by [`halif/ansible-role-openvox`](https://github.com/halif/ansible-role-openvox).
 
 ## Requirements and supported platforms
 
@@ -18,32 +16,48 @@ The role follows the structure and conventions of
   management is disabled and the repository is configured separately.
 - The OpenVox Server must already be installed and reachable by managed agents.
 
-### Supported platforms
+### Package platforms
 
-| Distribution | Version | Codename | Agent package available |
-|---|---:|---|---|
-| Ubuntu | 22.04 | Jammy | Yes |
-| Ubuntu | 24.04 | Noble | Yes |
-| Ubuntu | 26.04 | Resolute | Yes |
-| Debian | 12 | Bookworm | Yes |
-| Debian | 13 | Trixie | Yes |
-| Rocky Linux | 9 | EL 9 | Yes |
+OpenVox publishes OpenVox 9 agent packages for the following platform families:
+
+| Distribution | Version | Repository package |
+|---|---:|---|
+| Ubuntu | 22.04, 24.04, 26.04 | `openvox9-release-ubuntu<VERSION>.deb` |
+| Debian | 12, 13 | `openvox9-release-debian<VERSION>.deb` |
+| Enterprise Linux (RHEL, Rocky, AlmaLinux) | 9 | `openvox9-release-el-9.noarch.rpm` |
 
 Debian 12 is supported for `openvox-agent`. OpenVox Server 9 packages are not
 published for Debian 12, but this role installs the agent only.
 
-### Molecule and CI coverage
+### Experimental openSUSE Leap support
 
-| Operating system | Molecule scenario | CI |
+The OpenVox 9 upstream package matrix currently lists SLES 15 and SLES 16, but
+does not list openSUSE Leap as an officially built/tested platform. This role
+therefore treats openSUSE Leap 16.1 as **experimental** and uses the SLES 16
+release RPM (`openvox9-release-sles-16.noarch.rpm`) as a compatibility path.
+Do not treat this as vendor-supported until the Molecule scenario and a real
+host test have passed. Tumbleweed and older Leap releases are not included.
+
+RHEL 9 is handled by the same EL9/DNF tasks as Rocky Linux and AlmaLinux. The
+Molecule integration tests use Rocky Linux 9 and AlmaLinux 9; the role does not
+attempt to register RHEL hosts with Subscription Manager or configure Red Hat
+subscriptions.
+
+## Molecule and CI coverage
+
+| Operating system | Molecule scenario | CI status |
 |---|---|---|
 | Ubuntu 24.04 | `default` | Passed |
 | Debian 12 | `debian12` | Passed |
 | Debian 13 | `debian13` | Passed |
-| Rocky Linux 9 | `rocky9` | Added; pending first run |
+| Rocky Linux 9 | `rocky9` | Passed |
+| AlmaLinux 9 | `alma9` | Passed |
+| openSUSE Leap 16.1 | `opensuse_leap16` | Experimental; pending |
 
-Ubuntu 22.04/26.04 are included in the supported package matrix but do not yet
-have dedicated Molecule scenarios. Rocky Linux 9 is the first Red Hat-family
-target. AlmaLinux and RHEL will be added after the Rocky Linux 9 CI run.
+Ubuntu 22.04 and 26.04 are included in the package target matrix but do not yet
+have dedicated Molecule scenarios. RHEL 9 uses the shared EL9 implementation
+but is not tested directly in CI because it requires an appropriately registered
+RHEL environment.
 
 ## Role variables
 
@@ -67,9 +81,8 @@ openvox_agent_environment: "production"
 openvox_agent_runinterval: "30m"
 ```
 
-`openvox_agent_server` must be set explicitly. OpenVox 9 agents should not rely
-on an implicit server hostname. The value should resolve from the agent and
-match a name covered by the OpenVox Server certificate.
+`openvox_agent_server` must be set explicitly. The value should resolve from
+the agent and match a name covered by the OpenVox Server certificate.
 
 ### Repository management
 
@@ -77,16 +90,15 @@ match a name covered by the OpenVox Server certificate.
 openvox_agent_manage_repository: true
 openvox_agent_apt_update: true
 openvox_agent_dnf_update: true
+openvox_agent_zypper_update: true
 openvox_agent_apt_repository_url: "https://apt.voxpupuli.org"
 openvox_agent_yum_repository_url: "https://yum.voxpupuli.org"
 ```
 
-The role installs the matching release package, for example
-`openvox9-release-ubuntu24.04.deb`, `openvox9-release-debian12.deb`,
-`openvox9-release-debian13.deb` or `openvox9-release-el-9.noarch.rpm`. The
-release package configures the official APT/YUM source and signing key. Set
-`openvox_agent_manage_repository: false` when the repository is managed outside
-this role.
+The role installs the matching release package and configures the package
+repository and signing key. For openSUSE Leap 16.1, the SLES 16 release RPM is
+used experimentally. Set `openvox_agent_manage_repository: false` when the
+repository is managed outside this role.
 
 ### Service management
 
@@ -96,8 +108,8 @@ openvox_agent_service_enabled: true
 openvox_agent_service_state: "started"
 ```
 
-The OpenVox Agent systemd unit is named `puppet`. This is intentional: OpenVox
-retains the Puppet-compatible service and executable names.
+The OpenVox Agent systemd unit is named `puppet`. OpenVox retains the
+Puppet-compatible service and executable names.
 
 ### Optional command symlink
 
@@ -128,10 +140,9 @@ OpenVox command installed by the package.
 
 ## What the role does
 
-1. Validates the target Ubuntu, Debian or Rocky Linux release and required connection settings.
-2. Installs the package-manager repository prerequisites.
-3. Configures the official OpenVox APT or DNF repository using the matching release
-   package.
+1. Validates the target operating system and required connection settings.
+2. Imports the official OpenVox RPM signing key on RPM-based platforms.
+3. Configures the official APT, DNF or Zypper repository using the matching release package.
 4. Installs `openvox-agent`.
 5. Configures `/etc/puppetlabs/puppet/puppet.conf`.
 6. Optionally creates the `puppet` command symlink.
@@ -151,36 +162,33 @@ configuration, and certificate approval must also be correct.
 
 ## Testing
 
-Molecule scenarios cover Ubuntu 24.04, Debian 12, Debian 13 and Rocky Linux 9. They
-test package installation, generated configuration, service state, command
-availability and idempotence. The Rocky Linux 9 test image is based on the
-maintained `rockylinux/rockylinux:9` image, which already includes systemd; the
-Dockerfile installs only the additional Ansible test dependencies. The scenario
-mounts cgroups and uses the host cgroup namespace for systemd in Docker.
+Molecule scenarios cover Ubuntu 24.04, Debian 12/13, Rocky Linux 9 and AlmaLinux
+9. The experimental openSUSE Leap 16.1 scenario uses the SLES 16 release RPM
+and is not considered supported until it passes CI and a real-host test.
 
 ```bash
 ansible-galaxy collection install -r requirements.yml
 python -m pip install ansible-core molecule "molecule-plugins[docker]"
-molecule test -s default    # Ubuntu 24.04
-molecule test -s debian12   # Debian 12
-molecule test -s debian13   # Debian 13
-molecule test -s rocky9     # Rocky Linux 9
+molecule test -s default          # Ubuntu 24.04
+molecule test -s debian12         # Debian 12
+molecule test -s debian13         # Debian 13
+molecule test -s rocky9           # Rocky Linux 9
+molecule test -s alma9            # AlmaLinux 9
+molecule test -s opensuse_leap16  # openSUSE Leap 16.1 (experimental)
 ```
 
-The GitHub Actions workflow runs Yamllint, Ansible Lint and the four Molecule
-scenarios. Ubuntu 24.04 and Debian 12/13 have passed CI. Rocky Linux 9 remains
-pending until its image build and Molecule scenario complete successfully in
-GitHub Actions.
+The main GitHub Actions workflow runs Yamllint, Ansible Lint and the Ubuntu,
+Debian, Rocky and AlmaLinux Molecule scenarios. The separate
+`ci-opensuse.yml` workflow runs the experimental openSUSE scenario.
 
 A `Makefile` is included for local development:
 
 ```bash
 make lint
 make syntax
-make test              # Ubuntu 24.04 + Debian 12/13 + Rocky Linux 9
-make test-debian12
-make test-debian13
-make test-rocky9
+make test
+make test-alma9
+make test-opensuse
 make clean
 ```
 
