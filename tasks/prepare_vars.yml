@@ -1,34 +1,25 @@
 ---
-- name: Determine OpenVox repository package platform
+- name: Determine OpenVox repository release package identifier
   ansible.builtin.set_fact:
-    openvox_agent_repository_package_platform: >-
+    openvox_agent_repository_release_id: >-
       {{
-        'ubuntu' if ansible_distribution == 'Ubuntu'
-        else 'debian' if ansible_distribution == 'Debian'
-        else 'el-' ~ ansible_distribution_major_version
-      }}
-    openvox_agent_repository_package_version: >-
-      {{
-        ansible_distribution_version
+        'ubuntu' ~ ansible_distribution_version
         if ansible_distribution == 'Ubuntu'
-        else ansible_distribution_major_version
+        else 'debian' ~ ansible_distribution_major_version
+        if ansible_distribution == 'Debian'
+        else 'el-' ~ ansible_distribution_major_version
+        if ansible_os_family == 'RedHat'
+        else openvox_agent_suse_repository_package_platform
       }}
-    openvox_agent_repository_package_extension: >-
-      {{ 'noarch.rpm' if ansible_os_family == 'RedHat' else 'deb' }}
+    openvox_agent_repository_release_extension: >-
+      {{ 'deb' if ansible_os_family == 'Debian' else 'noarch.rpm' }}
 
 - name: Determine OpenVox repository release package filename
   ansible.builtin.set_fact:
     openvox_agent_repository_release_filename: >-
-      {{
-        'openvox' ~ openvox_agent_version ~ '-release-'
-        ~ openvox_agent_repository_package_platform
-        ~ (
-          '' if ansible_os_family == 'RedHat'
-          else openvox_agent_repository_package_version
-        )
-        ~ '.'
-        ~ openvox_agent_repository_package_extension
-      }}
+      {{ 'openvox' ~ openvox_agent_version ~ '-release-'
+      ~ openvox_agent_repository_release_id ~ '.'
+      ~ openvox_agent_repository_release_extension }}
 
 - name: Determine OpenVox repository release package URL and path
   ansible.builtin.set_fact:
@@ -38,7 +29,7 @@
         if openvox_agent_release_package_url | length > 0
         else (
           openvox_agent_yum_repository_url
-          if ansible_os_family == 'RedHat'
+          if ansible_os_family in ['RedHat', 'Suse']
           else openvox_agent_apt_repository_url
         ) ~ '/' ~ openvox_agent_repository_release_filename
       }}

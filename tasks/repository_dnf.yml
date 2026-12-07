@@ -16,6 +16,7 @@
     url: "{{ openvox_agent_effective_release_package_url }}"
     dest: "{{ openvox_agent_effective_release_package_path }}"
     mode: "0644"
+    validate_certs: true
 
 - name: Install OpenVox RPM release package
   ansible.builtin.dnf:
