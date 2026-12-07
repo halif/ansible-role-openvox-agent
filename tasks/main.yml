@@ -1,4 +1,3 @@
-
 ---
 - name: Validate OpenVox Agent configuration and target platform
   ansible.builtin.import_tasks: preflight.yml
