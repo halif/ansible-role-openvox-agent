@@ -1,0 +1,58 @@
+---
+- name: Install Zypper repository prerequisites
+  ansible.builtin.package:
+    name:
+      - ca-certificates
+      - python3-rpm
+    state: present
+
+- name: Download OpenVox RPM signing key
+  ansible.builtin.get_url:
+    url: "{{ openvox_agent_yum_repository_url }}/GPG-KEY-openvox.pub"
+    dest: "{{ openvox_agent_rpm_key_path }}"
+    mode: "0644"
+    validate_certs: true
+
+- name: Import OpenVox RPM signing key
+  ansible.builtin.command:
+    argv:
+      - rpm
+      - --import
+      - "{{ openvox_agent_rpm_key_path }}"
+  changed_when: false
+
+- name: Download OpenVox SLES release package for openSUSE Leap
+  ansible.builtin.get_url:
+    url: "{{ openvox_agent_effective_release_package_url }}"
+    dest: "{{ openvox_agent_effective_release_package_path }}"
+    mode: "0644"
+    validate_certs: true
+
+- name: Check whether OpenVox release package is installed
+  ansible.builtin.command:
+    argv:
+      - rpm
+      - -q
+      - openvox9-release
+  register: openvox_agent_release_package_check
+  changed_when: false
+  failed_when: false
+
+- name: Install OpenVox SLES release package
+  ansible.builtin.command:
+    argv:
+      - rpm
+      - -Uvh
+      - "{{ openvox_agent_effective_release_package_path }}"
+  when: openvox_agent_release_package_check.rc != 0
+  changed_when: true
+
+- name: Refresh Zypper repositories
+  ansible.builtin.command:
+    argv:
+      - zypper
+      - --non-interactive
+      - --gpg-auto-import-keys
+      - refresh
+  when: openvox_agent_zypper_update | bool
+  changed_when: false
