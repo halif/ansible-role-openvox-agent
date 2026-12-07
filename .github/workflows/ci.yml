@@ -154,3 +154,12 @@ jobs:
 
       - name: Run AlmaLinux Molecule scenario
         run: molecule test -s alma9
+
+  molecule-opensuse:
+    name: Molecule / openSUSE Leap 16.1 (experimental)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
